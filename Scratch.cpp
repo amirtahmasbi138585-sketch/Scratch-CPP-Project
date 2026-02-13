@@ -7,7 +7,7 @@
 using namespace std;
 
 void logEvent(string message) {
-    ofstream logFile("log.txt",ios::app);
+    ofstream logFile("Log.txt",ios::app);
     if (logFile.is_open()) {
         logFile << message << endl;
         logFile.close();
@@ -16,4 +16,36 @@ void logEvent(string message) {
         cerr << "Unable to open log file!" << endl;
     }
 }
+
+Sprite::Sprite(SDL_Renderer *renderer,string filePath,int x,int y) {
+    SDL_Surface *tempSurface = IMG_Load(filePath.c_str());
+    texture = SDL_CreateTextureFromSurface(renderer,tempSurface);
+
+    SDL_FreeSurface(tempSurface);
+
+    rect = {x,y,100,100};
+    angle = 0;
+}
+
+void Sprite::draw(SDL_Renderer *renderer) {
+    SDL_RenderCopyEx(renderer,texture,NULL,&rect,angle,NULL,SDL_FLIP_NONE);
+}
+
+void Sprite::turnRight(double degrees) {
+    angle += degrees;
+}
+
+void Sprite::save(ofstream &file) {
+    if (file.is_open()) {
+        file << rect.x << " " << rect.y << " " << angle << " " << name << endl;
+    }
+}
+
+void Sprite::load(ifstream &file) {
+    if (file.is_open()) {
+        file >> rect.x >> rect.y >> angle >> name ;
+    }
+}
+
+
 

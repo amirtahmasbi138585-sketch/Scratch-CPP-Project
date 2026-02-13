@@ -21,73 +21,148 @@ int main(int argc,char* argv[]) {
 
     IMG_Init(IMG_INIT_PNG);
 
-    SDL_Window *window = SDL_CreateWindow("Scratch Move Test",100,100,800,600,0);
+    SDL_Window *window = SDL_CreateWindow("Scratch",SDL_WINDOWPOS_UNDEFINED,SDL_WINDOWPOS_UNDEFINED,0,0,SDL_WINDOW_FULLSCREEN_DESKTOP);
     SDL_Renderer *renderer  =SDL_CreateRenderer(window,-1,SDL_RENDERER_ACCELERATED);
 
-    SDL_Surface *tempSurface = IMG_Load("cat.png");
-    SDL_Texture *catTexture = SDL_CreateTextureFromSurface(renderer,tempSurface);
-    SDL_FreeSurface(tempSurface);
-
-    SDL_Rect catRect = {350,350,100,100};
+    //defining a cat
+    Sprite cat(renderer,"cat.png",350,250);
 
     bool running = true;
     SDL_Event event;
 
+    SDL_Rect saveButton = {20,20,100,40};
+    SDL_Rect loadButton  ={130,20,100,40};
+
+    //main loop
     while (running) {
         while (SDL_PollEvent(&event)) {
-            if (event.type==SDL_QUIT)
+
+            if (event.type==SDL_QUIT) {
                 running = false;
+            }
+
             if (event.type==SDL_KEYDOWN){
+
                 switch (event.key.keysym.sym) {
-                    case SDLK_UP:
-                        if (catRect.y>0) {
-                            catRect.y -= 10;
-                            logEvent("Moved Up.Y:"+to_string(catRect.y));
+
+                    case SDLK_ESCAPE:
+                        running = false;
+                        break;
+
+                    case SDLK_UP: {
+                        //Moving the cat Up
+                        if (cat.rect.y>0) {
+                            cat.rect.y -= 10;
+                            logEvent("Moved Up.Y:"+to_string(cat.rect.y));
                         }
                         else {
                             logEvent("Boundary hit:Up wall");
                         }
                         break;
-                    case SDLK_DOWN:
-                        if (catRect.y+catRect.h<600) {
-                            catRect.y += 10;
-                            logEvent("Moved Down.Y:"+to_string(catRect.y));
+                    }
+                        //Moving the cat Down
+                    case SDLK_DOWN: {
+                        if (cat.rect.y+cat.rect.h<600) {
+                            cat.rect.y += 10;
+                            logEvent("Moved Down.Y:"+to_string(cat.rect.y));
                         }
                         else {
                             logEvent("Boundary hit:Down wall");
                         }
                         break;
-                    case SDLK_RIGHT:
-                        if (catRect.x+catRect.w<800) {
-                            catRect.x += 10;
-                            logEvent("Moved Right.X:"+to_string(catRect.x));
+                    }
+                        //Moving the cat Right
+                    case SDLK_RIGHT: {
+                        if (cat.rect.x+cat.rect.w<800) {
+                            cat.rect.x += 10;
+                            logEvent("Moved Right.X:"+to_string(cat.rect.x));
                         }
                         else {
                             logEvent("Boundary hit:Right wall");
                         }
                         break;
-                    case SDLK_LEFT:
-                        if (catRect.x>0) {
-                            catRect.x -= 10;
-                            logEvent("Moved Left.X:"+to_string(catRect.x));
+                    }
+                        //Moving the cat Left
+                    case SDLK_LEFT: {
+                        if (cat.rect.x>0) {
+                            cat.rect.x -= 10;
+                            logEvent("Moved Left.X:"+to_string(cat.rect.x));
                         }
                         else {
                             logEvent("Boundary hit:Left wall");
                         }
                         break;
+                    }
+                        //Rotating the cat
+                    case SDLK_r: {
+                        cat.turnRight(15);
+                        if (cat.angle==360) {
+                            cat.angle=0;
+                        }
+                        logEvent("the Cat turned Right 15 degrees.angle:"+to_string(cat.angle));
+                        break;
+                    }
+                        //saving the position of the cat
+                    case SDLK_s: {
+                        ofstream outFile("Project_Save.txt");
+                        cat.save(outFile);
+                        logEvent("Project saved to Project_Save.txt");
+                        cout << "Saved!" << endl;
+                        break;
+                    }
+                        //Loading the position of the cat
+                    case SDLK_l: {
+                        ifstream inFile("Project_Save.txt");
+                        if (inFile) {
+                            cat.load(inFile);
+                            inFile.close();
+                            logEvent("Project loaded from Project_Save.txt");
+                            cout << "Loaded!"<<endl;
+                        }
+                        break;
+                    }
+                }
+            }
+            if (event.type==SDL_MOUSEBUTTONDOWN) {
+                int mouseX = event.button.x;
+                int mouseY = event.button.y;
+                if (mouseX>=saveButton.x && mouseX<=saveButton.x+saveButton.w) {
+                    if (mouseY>= saveButton.y && mouseY <= saveButton.y + saveButton.h) {
+                        ofstream outFile("Project_Save.txt");
+                        cat.save(outFile);
+                        logEvent("Project saved to Project_Save.txt");
+                        cout << "Saved!" << endl;
+                    }
+                }
+                if (mouseX>=loadButton.x && mouseX<=loadButton.x+loadButton.w) {
+                    if (mouseY>= loadButton.y && mouseY <= loadButton.y + loadButton.h) {
+                        ifstream inFile("Project_Save.txt");
+                        if (inFile) {
+                            cat.load(inFile);
+                            inFile.close();
+                            logEvent("Project loaded from Project_Save.txt");
+                            cout << "Loaded!"<<endl;
+                        }
+                    }
                 }
             }
         }
+        SDL_SetRenderDrawColor(renderer,0,0,0,255);
         SDL_RenderClear(renderer);
-        SDL_RenderCopy(renderer,catTexture,NULL,&catRect);
 
+        SDL_SetRenderDrawColor(renderer,0,200,0,255);
+        SDL_RenderFillRect(renderer,&saveButton);
+
+        SDL_SetRenderDrawColor(renderer,0,0,200,255);
+        SDL_RenderFillRect(renderer,&loadButton);
+
+        cat.draw(renderer);
         SDL_RenderPresent(renderer);
     }
 
 
     logEvent("---Program Ended---");
 
-    SDL_DestroyTexture(catTexture);
     SDL_Quit();
     return 0;
 }
