@@ -24,14 +24,17 @@ int main(int argc,char* argv[]) {
     SDL_Window *window = SDL_CreateWindow("Scratch",SDL_WINDOWPOS_UNDEFINED,SDL_WINDOWPOS_UNDEFINED,0,0,SDL_WINDOW_FULLSCREEN_DESKTOP);
     SDL_Renderer *renderer  =SDL_CreateRenderer(window,-1,SDL_RENDERER_ACCELERATED);
 
-    //defining a cat
+    //defining the objects
     Sprite cat(renderer,"cat.png",350,250);
 
     bool running = true;
     SDL_Event event;
 
-    SDL_Rect saveButton = {20,20,100,40};
-    SDL_Rect loadButton  ={130,20,100,40};
+
+    Sprite saveButton(renderer,"Save_Picture.png",70,10);
+    saveButton.rect.w = 100;
+    saveButton.rect.h = 100;
+    Sprite loadButton(renderer,"Load_Picture.png",160,10);
 
     //main loop
     while (running) {
@@ -124,37 +127,55 @@ int main(int argc,char* argv[]) {
                 }
             }
             if (event.type==SDL_MOUSEBUTTONDOWN) {
-                int mouseX = event.button.x;
-                int mouseY = event.button.y;
-                if (mouseX>=saveButton.x && mouseX<=saveButton.x+saveButton.w) {
-                    if (mouseY>= saveButton.y && mouseY <= saveButton.y + saveButton.h) {
-                        ofstream outFile("Project_Save.txt");
-                        cat.save(outFile);
-                        logEvent("Project saved to Project_Save.txt");
-                        cout << "Saved!" << endl;
-                    }
+                if (saveButton.checkClicked(event)) {
+                    ofstream outFile("Project_Save.txt");
+                    cat.save(outFile);
+                    logEvent("Project saved to Project_Save.txt");
+                    cout << "Saved!" << endl;
                 }
-                if (mouseX>=loadButton.x && mouseX<=loadButton.x+loadButton.w) {
-                    if (mouseY>= loadButton.y && mouseY <= loadButton.y + loadButton.h) {
-                        ifstream inFile("Project_Save.txt");
-                        if (inFile) {
-                            cat.load(inFile);
-                            inFile.close();
-                            logEvent("Project loaded from Project_Save.txt");
-                            cout << "Loaded!"<<endl;
-                        }
+
+                if (loadButton.checkClicked(event)) {
+                    ifstream inFile("Project_Save.txt");
+                    if (inFile) {
+                        cat.load(inFile);
+                        inFile.close();
+                        logEvent("Project loaded from Project_Save.txt");
+                        cout << "Loaded!"<<endl;
                     }
                 }
             }
+
+            if (saveButton.isCurserOnBtn()) {
+                saveButton.rect.w = 120;
+                saveButton.rect.h = 120;
+                saveButton.rect.x = 60;
+                saveButton.rect.y = 0;
+            }
+            else {
+                saveButton.rect.w = 100;
+                saveButton.rect.h = 100;
+                saveButton.rect.x = 70;
+                saveButton.rect.y = 10;
+            }
+
+            if (loadButton.isCurserOnBtn()) {
+                loadButton.rect.w = 120;
+                loadButton.rect.h = 120;
+                loadButton.rect.x = 150;
+                loadButton.rect.y = 0;
+            }
+            else {
+                loadButton.rect.w = 100;
+                loadButton.rect.h = 100;
+                loadButton.rect.x = 160;
+                loadButton.rect.y = 10;
+            }
         }
-        SDL_SetRenderDrawColor(renderer,0,0,0,255);
+        SDL_SetRenderDrawColor(renderer,200,200,200,255);
         SDL_RenderClear(renderer);
 
-        SDL_SetRenderDrawColor(renderer,0,200,0,255);
-        SDL_RenderFillRect(renderer,&saveButton);
-
-        SDL_SetRenderDrawColor(renderer,0,0,200,255);
-        SDL_RenderFillRect(renderer,&loadButton);
+        loadButton.draw(renderer);
+        saveButton.draw(renderer);
 
         cat.draw(renderer);
         SDL_RenderPresent(renderer);

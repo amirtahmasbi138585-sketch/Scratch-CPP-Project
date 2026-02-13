@@ -20,6 +20,7 @@ private:
 public:
     SDL_Rect rect;
     double angle;
+    float scale;
 
     //This function will make the cat
     Sprite(SDL_Renderer *renderer,string filePath,int x,int y);
@@ -35,6 +36,10 @@ public:
 
     //Loading data from Hard Disk
     void load(ifstream &file);
+
+    bool checkClicked(SDL_Event event);
+
+    bool isCurserOnBtn();
 
     //Destructor:to clean memory
     ~Sprite() {

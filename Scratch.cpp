@@ -47,5 +47,28 @@ void Sprite::load(ifstream &file) {
     }
 }
 
+bool Sprite::checkClicked(SDL_Event event) {
+    int mouseX = event.button.x;
+    int mouseY = event.button.y;
+
+    if (mouseX>=rect.x && mouseX <= rect.x+rect.w) {
+        if (mouseY>=rect.y && mouseY<=rect.y+rect.h) {
+            return true;
+        }
+    }
+    else
+        return false;
+}
+
+bool Sprite::isCurserOnBtn() {
+    int mX,mY;
+    SDL_GetMouseState(&mX,&mY);
+
+    if (mX>=rect.x && mX <= rect.x+rect.w && mY>=rect.y && mY<=rect.y+rect.h) {
+            return true;
+    }
+    else
+        return false;
+}
 
 
